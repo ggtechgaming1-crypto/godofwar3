@@ -70,5 +70,12 @@
     <string name="game_menu_exit">EXIT GAME</string>
     <string name="game_menu_overlay">Performance overlay</string>
     <string name="game_boot_failed">Runtime failed to start</string>
-    <string name="game_core_missing">Emulator core not bundled in this build. Add libgow3_core.so to app/src/main/jniLibs/<abi>/ and rebuild.</string>
+
+    <!--
+      NOTE: the angle brackets are escaped. A raw &lt;abi&gt; makes the Android
+      resource parser treat it as an XML tag and fail with
+      "element type must be terminated by the matching end-tag".
+      Single quotes are also escaped because aapt2 treats apostrophes as quotes.
+    -->
+    <string name="game_core_missing">Emulator core not bundled in this build. Add libgow3_core.so to app/src/main/jniLibs/&lt;abi&gt;/ and rebuild.</string>
 </resources>
