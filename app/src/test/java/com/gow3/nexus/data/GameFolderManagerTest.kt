@@ -16,6 +16,9 @@ import java.io.File
  *
  * Only the `File`-based surface is exercised; the `Context`/SAF paths are kept
  * out of unit scope on purpose.
+ *
+ * NOTE: JVM method names forbid the '.' character, so backticked test names must
+ * spell markers without dots (e.g. "EBOOT BIN", not "EBOOT.BIN").
  */
 class GameFolderManagerTest {
 
@@ -96,7 +99,7 @@ class GameFolderManagerTest {
     }
 
     @Test
-    fun `EBOOT.BIN alone is a plausible dump`() {
+    fun `EBOOT BIN alone is a plausible dump`() {
         val dir = dump()
         dir.marker("EBOOT.BIN")
 
@@ -104,7 +107,7 @@ class GameFolderManagerTest {
     }
 
     @Test
-    fun `PS3_DISC.SFB alone is a plausible dump`() {
+    fun `PS3 DISC SFB alone is a plausible dump`() {
         val dir = dump()
         dir.marker("PS3_DISC.SFB")
 
