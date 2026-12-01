@@ -23,6 +23,9 @@ android {
     namespace = "com.gow3.nexus"
     compileSdk = 35
 
+    // Pinned so a runner with a different NDK preinstalled cannot change results.
+    ndkVersion = "27.0.12077973"
+
     defaultConfig {
         applicationId = "com.gow3.nexus"
         minSdk = 28
@@ -32,11 +35,23 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
-    }
 
-    ndk {
-        // The upstream core is arm64; x86_64 keeps the shim usable in emulators.
-        abiFilters += listOf("arm64-v8a", "x86_64")
+        // `ndk { }` belongs inside `defaultConfig`. At the `android { }` level the
+        // DSL has no such block, which is an unresolved-reference script error.
+        //
+        // The upstream emulator core is arm64; x86_64 is kept so the launcher and
+        // its shim also run in an emulator.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+
+        externalNativeBuild {
+            cmake {
+                // Keep the C++ runtime shared: the optional upstream core is a
+                // separate .so and must agree on the same STL.
+                arguments += listOf("-DANDROID_STL=c++_shared")
+            }
+        }
     }
 
     externalNativeBuild {
@@ -73,6 +88,9 @@ android {
     }
 
     packaging {
+        // Extracts the .so on install so the shim can be hot-swapped on device.
+        // This already emits android:extractNativeLibs="true", so the debug
+        // manifest overlay must NOT set it again (manifest merger conflict).
         jniLibs.useLegacyPackaging = true
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",

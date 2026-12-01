@@ -2,18 +2,12 @@
 <!--
   Debug-only manifest overlay.
 
-  Forces extracted native libraries for debug builds, so the shim can be swapped
-  on device (adb push into the extracted lib dir) without reinstalling the APK —
-  handy while iterating on the JNI surface.
+  Deliberately empty. `android:extractNativeLibs` is already controlled by
+  `packaging { jniLibs.useLegacyPackaging = true }` in app/build.gradle.kts, and
+  AGP injects it into the merged manifest. Declaring it here as well would give
+  the manifest merger two sources for the same attribute.
 
-  Release builds keep the AGP default (load directly from the APK), which is
-  smaller and starts marginally faster.
-
-  Note: `android:debuggable` is intentionally NOT set here — AGP already sets it
-  for the debug build type, and hardcoding it trips the lint check.
+  The file stays so that debug-only attributes have an obvious home if they are
+  ever needed.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <application android:extractNativeLibs="true" />
-
-</manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

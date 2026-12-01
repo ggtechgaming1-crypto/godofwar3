@@ -47,7 +47,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35 build-tools;35.0.0 cmake;3.22.1 ndk;27.0.12077973"
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      - name: Install NDK and CMake
+        run: |
+          yes | sdkmanager --install "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+          echo "NDK: $(ls -d $ANDROID_HOME/ndk/* 2>/dev/null || echo MISSING)"
+          echo "CMake: $(ls -d $ANDROID_HOME/cmake/* 2>/dev/null || echo MISSING)"
 
       - name: Run unit tests
         run: gradle :app:testDebugUnitTest --stacktrace
@@ -83,7 +89,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35 build-tools;35.0.0 cmake;3.22.1 ndk;27.0.12077973"
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      - name: Install NDK and CMake
+        run: |
+          yes | sdkmanager --install "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+          echo "NDK: $(ls -d $ANDROID_HOME/ndk/* 2>/dev/null || echo MISSING)"
+          echo "CMake: $(ls -d $ANDROID_HOME/cmake/* 2>/dev/null || echo MISSING)"
 
       - name: Build
         run: >
@@ -91,12 +103,14 @@ jobs:
           --stacktrace --no-daemon
 
       - name: Collect APKs
+        if: success()
         run: |
           mkdir -p out
           find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \;
           ls -lh out/
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: GoW3-Nexus-arm64
@@ -112,4 +126,5 @@ jobs:
           path: |
             app/build/reports/
             app/build/outputs/logs/
+            .cxx/
           if-no-files-found: ignore
