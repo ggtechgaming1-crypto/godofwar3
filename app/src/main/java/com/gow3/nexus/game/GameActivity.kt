@@ -4,7 +4,9 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.ViewGroup
@@ -29,6 +31,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  *  - [SurfaceView] hands the core an `ANativeWindow` it owns entirely, which is
  *    what the upstream runtime expects.
  *  - `NativeBridge.run()` blocks, so the session lives on its own thread.
+ *  - Physical gamepad and keyboard input are folded into a single PS3 pad frame
+ *    ([InputMapper]) and pushed to the core on every change.
  *  - Back / gamepad "select" toggles the overlay; back twice exits, so a stray
  *    tap can never kill a session mid-fight.
  */
@@ -42,6 +46,13 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback {
     private val sessionRunning = AtomicBoolean(false)
     private var overlayEnabled = false
     private var lastBackAt = 0L
+
+    // Live pad state, folded from whatever input devices are attached.
+    private val pressedButtons = mutableSetOf<InputMapper.PadButton>()
+    private var leftX = 0f
+    private var leftY = 0f
+    private var rightX = 0f
+    private var rightY = 0f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -163,6 +174,66 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback {
     // ----------------------------------------------------------------- input
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (handleSystemKey(keyCode)) return true
+
+        val button = InputMapper.buttonFor(event)
+        if (button != null) {
+            if (pressedButtons.add(button)) pushPad()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        val button = InputMapper.buttonFor(event)
+        if (button != null) {
+            if (pressedButtons.remove(button)) pushPad()
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.action != MotionEvent.ACTION_MOVE) return super.onGenericMotionEvent(event)
+        if ((event.source and InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK) {
+            return super.onGenericMotionEvent(event)
+        }
+
+        var changed = false
+        changed = applyAxis(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y, left = true) || changed
+        changed = applyAxis(event, MotionEvent.AXIS_RX, MotionEvent.AXIS_RY, left = false) || changed
+        // Some pads report their right stick as AXIS_Z / AXIS_RZ instead.
+        changed = applyAxis(event, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, left = false) || changed
+
+        if (changed) pushPad()
+        return true
+    }
+
+    /** Reads a stick pair, applies the dead zone, and stores it if it changed. */
+    private fun applyAxis(event: MotionEvent, axisX: Int, axisY: Int, left: Boolean): Boolean {
+        val rawX = InputMapper.applyDeadzone(event.getAxisValue(axisX))
+        val rawY = InputMapper.applyDeadzone(event.getAxisValue(axisY))
+        return if (left) {
+            if (rawX == leftX && rawY == leftY) {
+                false
+            } else {
+                leftX = rawX
+                leftY = rawY
+                true
+            }
+        } else {
+            if (rawX == rightX && rawY == rightY) {
+                false
+            } else {
+                rightX = rawX
+                rightY = rawY
+                true
+            }
+        }
+    }
+
+    /** System keys handled by the activity, never forwarded to the core. */
+    private fun handleSystemKey(keyCode: Int): Boolean {
         when (keyCode) {
             KeyEvent.KEYCODE_BACK -> {
                 val now = System.currentTimeMillis()
@@ -181,7 +252,12 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback {
                 return true
             }
         }
-        return super.onKeyDown(keyCode, event)
+        return false
+    }
+
+    /** Sends the current pad frame to the core. */
+    private fun pushPad() {
+        NativeBridge.sendPad(pressedButtons, leftX, leftY, rightX, rightY)
     }
 
     private fun toggleOverlay() {

@@ -1,0 +1,20 @@
+// bachata/runtime_transport.cpp
+#include "bachata/runtime_transport.h"
+
+#include <android/log.h>
+
+#include <cerrno>
+#include <cstddef>
+#include <cstring>
+#include <string>
+
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+
+#include "bachata/protocol.h"
+
+namespace gow3::bachata {
+namespace {
+
+constexpr const char* Tag = "Gow3Nexus/Runtime";

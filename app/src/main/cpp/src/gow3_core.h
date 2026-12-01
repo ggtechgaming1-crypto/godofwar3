@@ -38,6 +38,30 @@ struct GameInfo {
 /// Inspects a game directory the same way the Kotlin launcher does, natively.
 GameInfo ProbeGameDir(const std::string& path);
 
+// --------------------------------------------------------------------- input
+
+/// A single frame of PS3 pad state, as produced by the Kotlin [InputMapper].
+///
+/// [buttons] uses the canonical `CellPadData` bit layout (CROSS = 0x4000, etc.)
+/// so it can be forwarded to a real core verbatim. The four axes are already
+/// dead-zoned and normalised to -1..1 by the Kotlin side.
+struct PadState {
+    int buttons = 0;
+    float leftX = 0.0f;
+    float leftY = 0.0f;
+    float rightX = 0.0f;
+    float rightY = 0.0f;
+    /// Monotonic counter bumped on every change; lets the renderer detect
+    /// activity (a press or stick movement) without diffing the whole struct.
+    uint64_t revision = 0;
+
+    bool anyButton() const { return buttons != 0; }
+
+    bool sticksActive() const {
+        return leftX != 0.0f || leftY != 0.0f || rightX != 0.0f || rightY != 0.0f;
+    }
+};
+
 // ------------------------------------------------------------ surface render
 
 /// Owns an ANativeWindow and blits a branded diagnostic frame into it.
@@ -59,7 +83,8 @@ public:
     void Detach();
 
     /// Draws one frame. Returns false when no window is attached.
-    bool Render(const GameInfo* info, bool overlay, float fps);
+    /// [pad] may be null when no input source is wired.
+    bool Render(const GameInfo* info, const PadState* pad, bool overlay, float fps);
 
 private:
     ANativeWindow* window_ = nullptr;

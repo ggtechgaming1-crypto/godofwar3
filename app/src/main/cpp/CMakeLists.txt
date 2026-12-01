@@ -8,9 +8,11 @@ project(gow3_core LANGUAGES C CXX)
 #   1. UPSTREAM MODE — an optional libgow3_upstream.so is present. We dlopen()
 #      it and forward every call to its real symbols. This is how the full
 #      Daedalus/FEX/shadps4 runtime plugs in without touching any Kotlin.
-#   2. STUB MODE     — no upstream library. The shim still runs: it validates
-#      the game folder, parses param.sfo, writes a diagnostic log, and renders
-#      real frames into the SurfaceView through ANativeWindow.
+#   2. STUB MODE     — no upstream library.
+#
+# On top of both, this shim hosts a Bachata-S4 style AF_UNIX runtime server
+# (src/bachata/) so an external emulator core can attach over a Unix socket,
+# handshake, and stream input snapshots.
 #
 # The app is fully usable and never crashes on a missing core.
 # -----------------------------------------------------------------------------
@@ -22,6 +24,8 @@ add_library(gow3_core SHARED
     src/jni_shim.cpp
     src/surface_renderer.cpp
     src/game_probe.cpp
+    src/bachata/controller_snapshot.cpp
+    src/bachata/runtime_transport.cpp
 )
 
 target_include_directories(gow3_core PRIVATE src)

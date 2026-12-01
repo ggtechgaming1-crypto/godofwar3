@@ -12,6 +12,9 @@
 //   void gow3_upstream_resume(void);
 //   void gow3_upstream_stop(void);
 //   void gow3_upstream_set_overlay(int enabled);
+//
+// Optional (loaded if present, silently skipped otherwise):
+//   void gow3_upstream_set_pad(int buttons, float lx, float ly, float rx, float ry);
 #pragma once
 
 #include "gow3_core.h"
@@ -37,6 +40,7 @@ public:
     using RunFn = int (*)();
     using VoidFn = void (*)();
     using OverlayFn = void (*)(int);
+    using PadFn = void (*)(int, float, float, float, float);
 
     UpstreamRuntime() = default;
 
@@ -82,6 +86,8 @@ public:
             runtime.stop_ = reinterpret_cast<VoidFn>(::dlsym(handle, "gow3_upstream_stop"));
             runtime.overlay_ = reinterpret_cast<OverlayFn>(
                 ::dlsym(handle, "gow3_upstream_set_overlay"));
+            // Optional: only a real core that consumes pad input exports this.
+            runtime.pad_ = reinterpret_cast<PadFn>(::dlsym(handle, "gow3_upstream_set_pad"));
 
             // init + run are the only mandatory entry points.
             if (runtime.init_ != nullptr && runtime.run_ != nullptr) {
@@ -99,6 +105,9 @@ public:
 
     bool isLoaded() const { return handle_ != nullptr; }
 
+    /// True only when the loaded core accepts pad state.
+    bool acceptsPad() const { return pad_ != nullptr; }
+
     const char* version() const { return version_ != nullptr ? version_() : nullptr; }
 
     int init(const char* gameDir, const char* cfg, const char* log) const {
@@ -112,6 +121,13 @@ public:
     void stop() const { if (stop_ != nullptr) stop_(); }
     void setOverlay(bool enabled) const { if (overlay_ != nullptr) overlay_(enabled ? 1 : 0); }
 
+    /// Forwards a pad frame to the core. A no-op when the core has no pad hook.
+    void setPad(const PadState& pad) const {
+        if (pad_ != nullptr) {
+            pad_(pad.buttons, pad.leftX, pad.leftY, pad.rightX, pad.rightY);
+        }
+    }
+
 private:
     /// Takes ownership of [other]'s handle and function pointers.
     void Adopt(UpstreamRuntime& other) noexcept {
@@ -123,6 +139,7 @@ private:
         resume_ = other.resume_;
         stop_ = other.stop_;
         overlay_ = other.overlay_;
+        pad_ = other.pad_;
 
         other.handle_ = nullptr;
         other.version_ = nullptr;
@@ -132,6 +149,7 @@ private:
         other.resume_ = nullptr;
         other.stop_ = nullptr;
         other.overlay_ = nullptr;
+        other.pad_ = nullptr;
     }
 
     /// Releases the handle and clears every pointer. Safe to call repeatedly.
@@ -147,6 +165,7 @@ private:
         resume_ = nullptr;
         stop_ = nullptr;
         overlay_ = nullptr;
+        pad_ = nullptr;
     }
 
     void* handle_ = nullptr;
@@ -157,6 +176,7 @@ private:
     VoidFn resume_ = nullptr;
     VoidFn stop_ = nullptr;
     OverlayFn overlay_ = nullptr;
+    PadFn pad_ = nullptr;
 };
 
 }  // namespace gow3

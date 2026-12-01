@@ -1,6 +1,7 @@
 package com.gow3.nexus.nativebridge
 
 import android.util.Log
+import com.gow3.nexus.game.InputMapper
 
 /**
  * Single JNI surface for the emulation core.
@@ -22,6 +23,7 @@ import android.util.Log
  *  void gow3_core_surface_changed(int w, int h);
  *  void gow3_core_surface_destroyed(void);
  *  void gow3_core_set_overlay(int enabled);
+ *  void gow3_core_set_pad(int buttons, float lx, float ly, float rx, float ry);
  * ```
  */
 object NativeBridge {
@@ -89,6 +91,43 @@ object NativeBridge {
         if (isCoreAvailable) nativeSetOverlay(if (enabled) 1 else 0)
     }
 
+    // ---------------------------------------------------------------- input
+
+    /**
+     * Pushes one pad frame to the core.
+     *
+     * [buttons] is a set of [InputMapper.PadButton]; the four axis values are
+     * expected to be dead-zoned and normalised to -1..1 by the caller.
+     */
+    fun sendPad(
+        buttons: Set<InputMapper.PadButton>,
+        leftX: Float = 0f,
+        leftY: Float = 0f,
+        rightX: Float = 0f,
+        rightY: Float = 0f,
+    ) {
+        if (isCoreAvailable) {
+            nativeInput(
+                InputMapper.encode(buttons),
+                leftX, leftY, rightX, rightY,
+            )
+        }
+    }
+
+    // ---------------------------------------------------------- runtime bus
+    //
+    // The native shim hosts a Bachata-S4 style AF_UNIX runtime server. An
+    // external core process connects to the abstract socket named by
+    // [runtimeSocket], performs the Vortek handshake and then streams input.
+
+    /** True when an external core process is attached to the runtime socket. */
+    fun isRuntimeConnected(): Boolean =
+        isCoreAvailable && nativeRuntimeConnected()
+
+    /** Abstract Unix-socket name a core should connect to (for UI/logs). */
+    fun runtimeSocket(): String =
+        if (isCoreAvailable) nativeRuntimeSocket() else "gow3nexus.runtime"
+
     // -------------------------------------------------------------- surface
 
     fun surfaceCreated(window: android.view.Surface, width: Int, height: Int) {
@@ -112,6 +151,15 @@ object NativeBridge {
     private external fun nativeResume()
     private external fun nativeStop()
     private external fun nativeSetOverlay(enabled: Int)
+    private external fun nativeInput(
+        buttons: Int,
+        leftX: Float,
+        leftY: Float,
+        rightX: Float,
+        rightY: Float,
+    )
+    private external fun nativeRuntimeConnected(): Boolean
+    private external fun nativeRuntimeSocket(): String
     private external fun nativeSurfaceCreated(window: android.view.Surface, width: Int, height: Int)
     private external fun nativeSurfaceChanged(width: Int, height: Int)
     private external fun nativeSurfaceDestroyed()
