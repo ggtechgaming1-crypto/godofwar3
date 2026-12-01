@@ -1,0 +1,31 @@
+# Build configuration
+*.iml
+.gradle/
+build/
+local.properties
+.cxx/
+.externalNativeBuild/
+captures/
+
+# IDE
+.idea/
+.vscode/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit signing material
+*.jks
+*.keystore
+keystore.properties
+!debug.keystore
+
+# Generated output (APKs are shipped as CI artifacts, not committed)
+app/release/
+app/debug/
+out/
+*.apk
+*.aab
+*.ap_

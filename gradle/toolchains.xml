@@ -1,0 +1,9 @@
+# Toolchain definitions (informational).
+#
+# This project builds with whatever JDK `JAVA_HOME` points at, provided it is
+# JDK 17. The file exists so an IDE import has something to read; there is no
+# toolchain resolver plugin in settings.gradle.kts, so it is never consulted at
+# build time.
+#
+# To pin a JDK explicitly, point JAVA_HOME at it before invoking Gradle:
+#   JAVA_HOME=/path/to/jdk-17 ./gradlew :app:assembleDebug

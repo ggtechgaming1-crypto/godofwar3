@@ -1,0 +1,10 @@
+# Copy to local.properties and adjust. Never commit local.properties.
+#
+# The Android Gradle Plugin also reads ANDROID_HOME / ANDROID_SDK_ROOT, so this
+# file is only needed when your SDK lives somewhere unusual.
+
+sdk.dir=/path/to/Android/Sdk
+
+# NDK used for the optional native core (app/src/main/cpp).
+# Any r26+ works; the CI pin is 27.0.12077973.
+# ndk.dir=/path/to/Android/Sdk/ndk/27.0.12077973

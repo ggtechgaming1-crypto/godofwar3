@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy launcher icon for pre-API-26 devices (minSdk is 28, but the resource
+     is still resolved by some launchers and by Play packaging checks). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/nexus_obsidian" />
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

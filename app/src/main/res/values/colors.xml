@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nexus palette: ember orange on deep obsidian -->
+    <color name="nexus_obsidian">#FF0B0C10</color>
+    <color name="nexus_surface">#FF15171E</color>
+    <color name="nexus_surface_alt">#FF1F2229</color>
+    <color name="nexus_ember">#FFE2562B</color>
+    <color name="nexus_ember_dark">#FF8C2F12</color>
+    <color name="nexus_gold">#FFD9A94C</color>
+    <color name="nexus_bronze">#FF7A5C3A</color>
+    <color name="nexus_text">#FFF2EDE6</color>
+    <color name="nexus_text_dim">#FF9A958C</color>
+    <color name="nexus_success">#FF4CAF7D</color>
+    <color name="nexus_error">#FFD64545</color>
+</resources>

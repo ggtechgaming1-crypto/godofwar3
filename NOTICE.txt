@@ -1,0 +1,71 @@
+GoW3 Nexus — third-party notices
+================================
+
+This application is a derivative work. It is distributed under the GNU General
+Public License version 2 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Upstream projects
+-------------------------------------------------------------------------------
+
+God of War III runtime (Daedalus Fork)
+  Source: https://github.com/erickmendes22/gow3_android_daedalus_fork
+  License: GPL-2.0
+  Role: architecture, runtime configuration surface, Android integration model
+
+zFitness — gow3_android
+  Source: https://github.com/zFitness/gow3_android
+  License: GPL-2.0
+  Role: original Android port of the Linux runtime
+
+FEX-Emu
+  Source: https://github.com/FEX-Emu/FEX
+  License: MIT
+  Role: ARM64 JIT layer (used by the upstream core, not bundled here)
+
+shadps4
+  License: GPL-2.0
+  Role: Vulkan RSX recompiler (used by the upstream core, not bundled here)
+
+LibAtrac9
+  Source: https://github.com/Thealexbarney/LibAtrac9
+  License: MIT
+  Role: ATRAC9 audio decode (used by the upstream core, not bundled here)
+
+Dear ImGui
+  Source: https://github.com/ocornut/imgui
+  License: MIT
+  Role: overlay rendering (used by the upstream core, not bundled here)
+
+FSR-Vulkan
+  Source: https://github.com/FireBurn/FSR-Vulkan
+  License: MIT
+  Role: FSR1/RCAS upscaling (used by the upstream core, not bundled here)
+
+AndroidX / Jetpack Compose
+  Source: https://github.com/androidx/androidx
+  License: Apache-2.0
+  Role: launcher UI, activity, documentfile
+
+-------------------------------------------------------------------------------
+This fork
+-------------------------------------------------------------------------------
+
+Published as an independent front-end. Changes from the upstream architecture:
+
+  * Package renamed to `com.gow3.nexus`.
+  * Launcher rewritten as a Compose Material 3 application with a new palette,
+    navigation model and settings generator.
+  * Configuration keys reorganised into grouped, validated parameters.
+  * Runtime core decoupled into a separate shared object, resolved at runtime
+    via `dlopen`, so the launcher builds and runs independently.
+  * Native shim added (`app/src/main/cpp`) providing folder probing, param.sfo
+    parsing and ANativeWindow rendering when the core is absent.
+
+-------------------------------------------------------------------------------
+Trademarks
+-------------------------------------------------------------------------------
+
+"God of War" and "God of War III" are trademarks of Sony Interactive
+Entertainment LLC. This project is not affiliated with, endorsed by, or
+sponsored by Sony. No Sony assets, artwork, logos or game data are included.

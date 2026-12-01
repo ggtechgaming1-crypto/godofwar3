@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-only manifest overlay.
+
+  Forces extracted native libraries for debug builds, so the shim can be swapped
+  on device (adb push into the extracted lib dir) without reinstalling the APK —
+  handy while iterating on the JNI surface.
+
+  Release builds keep the AGP default (load directly from the APK), which is
+  smaller and starts marginally faster.
+
+  Note: `android:debuggable` is intentionally NOT set here — AGP already sets it
+  for the debug build type, and hardcoding it trips the lint check.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:extractNativeLibs="true" />
+
+</manifest>

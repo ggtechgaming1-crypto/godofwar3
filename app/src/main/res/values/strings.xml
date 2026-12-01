@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GoW3 Nexus</string>
+    <string name="app_subtitle">Daedalus-class PS3 runtime for Android</string>
+
+    <!-- Home -->
+    <string name="home_title">GoW3 NEXUS</string>
+    <string name="home_launch">LAUNCH GAME</string>
+    <string name="home_select_folder">SELECT GAME FOLDER</string>
+    <string name="home_settings">SETTINGS</string>
+    <string name="home_about">ABOUT</string>
+    <string name="home_status_ready">Game folder ready</string>
+    <string name="home_status_missing">No game folder selected</string>
+    <string name="home_status_invalid">Folder does not look like a God of War III dump</string>
+
+    <!-- Game folder -->
+    <string name="folder_dialog_title">Game folder</string>
+    <string name="folder_dialog_message">Point to the folder that contains PS3_GAME or the raw game files.</string>
+    <string name="folder_permission_title">Storage access</string>
+    <string name="folder_permission_message">GoW3 Nexus needs access to your game folder to read the emulated disc.</string>
+    <string name="folder_expected">Expected: a folder with PS3_GAME/USRDIR or an EBOOT.BIN</string>
+    <string name="folder_grant">GRANT ACCESS</string>
+    <string name="folder_open">OPEN FOLDER</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_save">SAVE</string>
+    <string name="settings_reset">RESET DEFAULTS</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="settings_save_failed">Could not write gow3.ini</string>
+
+    <string name="group_video">Video</string>
+    <string name="group_audio">Audio</string>
+    <string name="group_cpu">CPU</string>
+    <string name="group_debug">Debug</string>
+
+    <string name="param_render_resolution">Render resolution</string>
+    <string name="param_render_resolution_desc">Internal resolution the RSX recompiler renders at. Higher is sharper and slower.</string>
+    <string name="param_upscaler">Upscaler</string>
+    <string name="param_upscaler_desc">Post-process filter applied when presenting the frame.</string>
+    <string name="param_frames_queued">Frames queued</string>
+    <string name="param_frames_queued_desc">GPU frames in flight. 2 overlaps CPU/GPU; 1 lowers input latency.</string>
+    <string name="param_anisotropy">Anisotropic filtering</string>
+    <string name="param_anisotropy_desc">Texture filtering quality. 0 disables it.</string>
+    <string name="param_async_shaders">Async shaders</string>
+    <string name="param_async_shaders_desc">Compile shaders off the render thread to reduce stutter.</string>
+    <string name="param_audio_backend">Audio backend</string>
+    <string name="param_audio_backend_desc">Audio output path used by the emulated ATRAC9/CELP decoder.</string>
+    <string name="param_audio_latency">Audio latency</string>
+    <string name="param_audio_latency_desc">Buffer size for AudioTrack output in milliseconds.</string>
+    <string name="param_engine_fps">Frame limiter</string>
+    <string name="param_engine_fps_desc">Target frame rate for the emulated engine.</string>
+    <string name="param_cpu_threads">CPU threads</string>
+    <string name="param_cpu_threads_desc">Threads handed to the JIT and PPU/SPU scheduler. 0 = auto.</string>
+    <string name="param_log_level">Log level</string>
+    <string name="param_log_level_desc">Verbosity of the runtime log written to the game folder.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_body">GoW3 Nexus is an independent, GPL-2.0 Android front-end for the God of War III emulation runtime.\n\nIt is derived from the Daedalus Fork, which builds on zFitness\'s Android port and the upstream PS3 emulation projects.\n\nNo game data is bundled. You must own and supply your own copy of the game.</string>
+    <string name="about_license">Licensed under GNU GPL-2.0. Source and modifications must remain available.</string>
+    <string name="about_version">Version</string>
+    <string name="about_core">Runtime core</string>
+    <string name="about_core_missing">not bundled</string>
+
+    <!-- Game activity -->
+    <string name="game_menu">Runtime menu</string>
+    <string name="game_menu_resume">RESUME</string>
+    <string name="game_menu_restart">RESTART</string>
+    <string name="game_menu_exit">EXIT GAME</string>
+    <string name="game_menu_overlay">Performance overlay</string>
+    <string name="game_boot_failed">Runtime failed to start</string>
+    <string name="game_core_missing">Emulator core not bundled in this build. Add libgow3_core.so to app/src/main/jniLibs/<abi>/ and rebuild.</string>
+</resources>

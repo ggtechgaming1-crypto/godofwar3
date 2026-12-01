@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Ember ring -->
+    <path
+        android:pathData="M54,26 a28,28 0 1,0 0.01,0 z"
+        android:strokeColor="#E2562B"
+        android:strokeWidth="4"
+        android:fillColor="#00000000" />
+
+    <!-- Inner gold arc -->
+    <path
+        android:pathData="M54,34 a20,20 0 1,0 0.01,0 z"
+        android:strokeColor="#D9A94C"
+        android:strokeWidth="2"
+        android:fillColor="#00000000" />
+
+    <!-- Omega / blade glyph -->
+    <path
+        android:pathData="M44,72 L44,52 L54,64 L64,52 L64,72"
+        android:strokeColor="#F2EDE6"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Horizon rule -->
+    <path
+        android:pathData="M34,80 L74,80"
+        android:strokeColor="#D9A94C"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+</vector>
