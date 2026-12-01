@@ -173,12 +173,16 @@ class GameFolderManagerTest {
 
     @Test
     fun `describe lists found markers for an incomplete dump`() {
+        // USRDIR is a required marker but NOT one that makes a dump plausible
+        // (see validate()), so the folder stays Incomplete and describe() lists
+        // what it found. Using EBOOT.BIN here would flip validate() to Valid and
+        // describe() would return the folder name instead.
         val dir = dump()
-        dir.marker("EBOOT.BIN")
+        dir.marker("USRDIR")
 
         val described = GameFolderManager.describe(GameFolderManager.validate(dir))
 
-        assertEquals("Found: EBOOT.BIN", described)
+        assertEquals("Found: USRDIR", described)
     }
 
     @Test
